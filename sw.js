@@ -1,5 +1,5 @@
 'use strict';
-const PREFIX='ruihai-redact-'+self.registration.scope+'-', VERSION=PREFIX+'2e2345e1d60d21e0';
+const PREFIX='ruihai-redact-'+self.registration.scope+'-', VERSION=PREFIX+'ad5e3e449b55e7dc';
 const path=f=>new URL(f,self.registration.scope).href;
 const urls=['index.html','manifest.webmanifest','icon-192.png','icon-512.png'].map(path);
 self.addEventListener('install',e=>e.waitUntil((async()=>{

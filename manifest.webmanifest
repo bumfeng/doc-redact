@@ -1,0 +1,15 @@
+{
+  "name": "瑞海矿业文档脱敏工作台",
+  "short_name": "瑞海脱敏",
+  "description": "本机导入、复核和导出脱敏文档",
+  "lang": "zh-CN",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#ffffff",
+  "background_color": "#f4f6fa",
+  "icons": [
+    {"src":"icon-192.png","sizes":"192x192","type":"image/png"},
+    {"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}
+  ]
+}

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>工具栏布局测试 · 瑞海矿业文档脱敏工作台</title>
+<style>
+*{box-sizing:border-box}body{margin:20px auto;max-width:990px;padding:0 16px;background:#f5f7fb;color:#17283d;font:14px/1.6 system-ui,sans-serif}h1{font-size:20px;margin:0 0 6px}a{color:#194ecb;text-decoration:none}main{display:flex;gap:24px;align-items:start;flex-wrap:wrap}section{flex:1;min-width:min(300px,100%)}#preview{max-width:100%;overflow:auto;background:white;border-radius:10px}iframe{display:block;width:402px;height:762px;border:none}table{width:100%;border-collapse:collapse;text-align:left;font-variant-numeric:tabular-nums}th,td{padding:4px;border-bottom:1px solid #dde4eb}td:last-child,strong{color:#057564}td.fail,.fail{color:#aa3310}p{margin:6px 0 14px}tbody button{font:inherit;border:0;background:none;color:#1748c6;cursor:pointer;padding:0 8px}
+</style>
+</head>
+<body>
+<h1>工具栏布局测试</h1>
+<p>仅使用内置示例。点击宽度可预览对应尺寸。<a href="../">打开工作台</a></p>
+<main>
+<div id="preview"><iframe title="示例预览" inert></iframe></div>
+<section>
+<strong id="status">正在检查页面布局…</strong>
+<p id="detail"></p>
+<table><thead><tr><th>宽度</th><th>按钮下方间距</th><th>长文件名</th><th>结果</th></tr></thead><tbody></tbody></table>
+</section>
+</main>
+<script>
+'use strict';
+const widths=[320,360,375,390,393,402,414,430,480,640,730,731,768,820,844,900,901,1024,1280,1440];
+const frame=document.querySelector('iframe'), statusNode=document.getElementById('status');
+const detail=document.getElementById('detail'), table=document.querySelector('tbody');
+function size(w){
+ frame.style.width=w+'px';frame.style.height=(w<=730?766:w<=900?450:820)+'px';
+}
+frame.onload=async()=>{
+ try{
+  const doc=frame.contentDocument;
+  await doc.fonts.ready;
+  const get=q=>doc.querySelector(q);
+  const name=get('#filename'),chars=get('#chars'),count=get('#total'),sample=get('#sample');
+  const initial=[name.textContent,chars.textContent,count.textContent,sample.hidden];
+  function example(long){
+   [name.textContent,chars.textContent,count.textContent,sample.hidden]=long?['模拟长文件名的年度工程物资采购项目验收交付报告（第三次修订）.docx','共 200,000 字','30000',true]:initial;
+  }
+  function measure(){
+   const box=el=>el.getBoundingClientRect(),rect=q=>box(get(q));
+   const r=rect('.suite'), bar=rect('.bar'), meta=rect('.meta');
+   const buttons=Array.from(doc.querySelectorAll('.bar .actions .btn'));
+   const coords=buttons.map(box),floor=Math.max(...coords.map(b=>b.bottom));
+   const gap=Math.round((r.top-floor)*10)/10;
+   const fail=[];
+   const width=doc.documentElement.clientWidth;
+   if(gap<9||floor>bar.bottom+.5)fail.push('模式栏间距');
+   if(coords.some((b,i)=>b.left<0||b.right>width+1||(i&&coords[i-1].right>b.left)))fail.push('按钮越界');
+   if(buttons.some(b=>b.scrollWidth>b.clientWidth+1))fail.push('按钮文字');
+   if(rect('.profiles').top+1<r.top||rect('.suiteActions').bottom>r.bottom+1)fail.push('模式栏越界');
+   if(doc.documentElement.scrollWidth>width+1)fail.push('页面横向溢出');
+   if(doc.defaultView.innerWidth<=730 && (meta.bottom+8>coords[0].top || Math.max(...coords.map(b=>b.width))-Math.min(...coords.map(b=>b.width))>1))fail.push('信息栏或按钮宽度');
+   if(get('header').getBoundingClientRect().bottom>bar.top+1)fail.push('标题栏');
+   if(rect('#review').right>rect('#clear').left+1)fail.push('统计文字');
+   if(rect('#filename').width<30)fail.push('名称宽度');
+   return {gap,fail};
+  }
+  let passed=0;
+  for(const w of widths){
+   size(w);example(false);const base=measure();
+   example(true);const long=measure();
+   const errors=[...new Set([...base.fail,...long.fail])];
+   const row=table.insertRow(),button=document.createElement('button');
+   button.textContent=w+' px';button.onclick=()=>{size(w);detail.textContent='当前预览宽度为 '+w+' 像素。'};
+   row.insertCell().append(button);
+   row.insertCell().textContent=base.gap+' px';
+   row.insertCell().textContent=long.gap+' px';
+   const result=row.insertCell();result.textContent=errors.join('、')||'通过';
+   if(errors.length)result.className='fail';else passed++;
+  }
+  example(false);size(402);
+  statusNode.textContent=doc.querySelector('.version').textContent.trim()+' · '+passed+' / '+widths.length+' 个宽度通过';
+  if(passed!==widths.length)statusNode.className='fail';
+  detail.textContent='默认预览宽度为 402 像素。每个宽度分别检查示例合同和长文件名。';
+ }catch{statusNode.textContent='无法读取页面，请从同一站点打开布局测试。';statusNode.className='fail'}
+};
+frame.src='../index.html';
+</script>
+</body>
+</html>
